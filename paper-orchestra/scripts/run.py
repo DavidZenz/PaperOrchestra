@@ -198,9 +198,9 @@ def main(argv=None):
                                + (f"; {len(runtime.pending_search)} discovery tasks lack completed search evidence" if runtime.pending_search else ""))
         if not success or not (output / "final_paper.pdf").is_file():
             raise RuntimeError("Authors' controller exhausted its three paper attempts")
-        from orchestra_bibliography import validate_library, validate_manuscript
+        from orchestra_bibliography import validate_generated_library, validate_manuscript
         manifest["bibliography_audit"] = {
-            "library": validate_library(output / "literature_agent_output"),
+            "library": validate_generated_library(output / "literature_agent_output"),
             "manuscript": validate_manuscript(output / "content_refinement_workdir",
                 "final_refined_paper", output / "literature_agent_output" / "citation_map.json")}
         if (output / "final_paper.pdf").read_bytes() != (output / "content_refinement_workdir/final_refined_paper.pdf").read_bytes():

@@ -102,6 +102,28 @@ def validate_library(directory):
             "bibliography_sha256": _hash(bib), "citation_map_sha256": _hash(mapping_path)}
 
 
+def validate_generated_library(directory):
+    """Check generated metadata as well as bibliography readiness.
+
+    The upstream generator writes literal-braced article/inproceedings records.
+    Keep the general key-level gate for callers that use other BibTeX formats.
+    Identity checking does not decide whether a retrieved paper supports a claim.
+    """
+    from orchestra_reference_identity import library
+    audit = validate_library(directory)
+    try:
+        mapping, _ = library(Path(directory).resolve())
+    except (ValueError, KeyError, TypeError, OSError, AttributeError) as exc:
+        raise BibliographyError(f"Generated bibliography identity failed: {exc}") from exc
+    if sorted(mapping) != audit["keys"]:
+        raise BibliographyError("Generated bibliography keys changed during validation")
+    # Bind the successful checks to the same bytes recorded by the readiness gate.
+    if (_hash(Path(directory) / "references.bib") != audit["bibliography_sha256"]
+            or _hash(Path(directory) / "citation_map.json") != audit["citation_map_sha256"]):
+        raise BibliographyError("Generated bibliography changed during validation")
+    return {**audit, "metadata_identity_valid": True}
+
+
 def _normal(text):
     text = re.sub(r"\\[A-Za-z]+", "", text)
     return "".join(c.lower() for c in unicodedata.normalize("NFKD", text) if c.isalnum())

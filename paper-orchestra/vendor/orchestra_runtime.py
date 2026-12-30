@@ -569,8 +569,8 @@ def instrument(base):
                 try:
                     result = fn(*args, **kwargs)
                     if label == "HybridLiteratureAgent" and runtime.bibliography_required:
-                        from orchestra_bibliography import validate_library
-                        audit = validate_library(args[0].output_dir)
+                        from orchestra_bibliography import validate_generated_library
+                        audit = validate_generated_library(args[0].output_dir)
                         runtime.event("bibliography_library", audit=audit)
                     if label == "ContentRefinementAgent":
                         for key, decision in args[0].worklogs.items():
