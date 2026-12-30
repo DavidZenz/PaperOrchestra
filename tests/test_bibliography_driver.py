@@ -74,3 +74,34 @@ except RuntimeError:
             self.assertEqual(manifest["status"], "failed")
             self.assertTrue(manifest["bibliography_required"])
             self.assertIn("Empty bibliography", manifest["error"])
+
+    def test_successful_controller_with_inconsistent_metadata_cannot_complete(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            materials, template, output = (base / n for n in ("materials","template","output"))
+            materials.mkdir()
+            template.mkdir()
+            for name in ("idea_sparse.md", "experimental_log.md"):
+                (materials / name).write_text("Labelled driver fixture")
+            for name in ("template.tex", "guidelines.md"):
+                (template / name).write_text("Labelled driver fixture")
+            def controller(**kwargs):
+                (output / "final_paper.pdf").write_bytes(b"synthetic mock PDF")
+                library = output / "literature_agent_output"
+                library.mkdir()
+                (library / "references.bib").write_text("@article{Fixture, title={Wrong title}, author={Ada Example}, year={2020}}")
+                (library / "citation_map.json").write_text(json.dumps({
+                    "Fixture": {"citation_key":"Fixture","title":"Correct title","authors":["Ada Example"],
+                                "year":2020,"venue":"Test","abstract":"Synthetic fixture"}
+                }))
+                return True
+            with patch.object(driver, "preflight", return_value=[]), \
+                 patch.object(driver, "instrument"), \
+                 patch.object(driver.Runtime, "generate", return_value=SimpleNamespace(text="PAPER_ORCHESTRA_RUNTIME_OK")), \
+                 patch.object(driver.subprocess, "run", return_value=SimpleNamespace(stdout="labelled version")), \
+                 patch("methods.paper_writer.write_single_paper", side_effect=controller):
+                result = driver.main(["--materials", str(materials), "--template", str(template), "--output", str(output)])
+            manifest = json.loads((output / "run.json").read_text())
+            self.assertEqual(result, 1)
+            self.assertEqual(manifest["status"], "failed")
+            self.assertIn("Generated bibliography identity failed", manifest["error"])

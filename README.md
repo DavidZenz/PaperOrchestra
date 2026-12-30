@@ -33,6 +33,7 @@ python paper-orchestra/scripts/run.py \
   --output /absolute/new-output --cutoff 2026-11
 python paper-orchestra/scripts/summarize_trace.py /absolute/new-output
 python paper-orchestra/scripts/audit_bibliography.py /absolute/new-output
+python paper-orchestra/scripts/audit_reference_identity.py --run /absolute/new-output
 ```
 
 Materials need `idea_sparse.md`, `experimental_log.md`, and optional
@@ -47,7 +48,11 @@ circuit. `SEMANTIC_SCHOLAR_API_KEY` and `OPENALEX_API_KEY` are optional account
 settings. Empty libraries, unknown/unresolved citations, invalid BibTeX output or
 a missing visible reference list prevent completion. A bibliography-invalid
 revision follows the original compilation-failure path; no extra revision loops
-are added. These user-requested changes are documented as R027/R028 and A005/A006
+are added. Generated BibTeX titles, author order and publication years must also
+match the citation map after library creation and before completion. The optional
+offline identity audit matches selected metadata against earlier successful retained
+provider records; nonexact titles are review flags (not a hard rejection).
+These changes are documented as R027/R028/R033 and A005/A006
 in the adaptation ledgers. See the [reference validation report](validation/REFERENCE-FIX-REPORT.md).
 
 Content revisions keep the verified BibTeX database and style. The runtime

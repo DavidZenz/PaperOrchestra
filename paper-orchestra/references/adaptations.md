@@ -301,3 +301,26 @@ is accepted. See A008.
 A formatting proposal rejected before the compiler starts now records only
 its scope rejection. The audit can distinguish it from a compilation that
 should have a source snapshot.
+
+
+## R033 — Bind generated bibliography metadata to the citation map (30 December 2026)
+
+The generated library gate compares each literal-braced BibTeX record's title,
+ordered authors and year to its citation map using the existing reserved-character
+escaping semantics. Duplicate JSON/BibTeX keys and unsupported generated
+syntax fail explicitly. The runtime checks this immediately after literature
+creation, and the driver repeats it before recording a completed run. The
+existing key-level library validation and compiled-manuscript checks remain in
+place. The generator, prompts, provider retrieval/ranking, retry budgets and
+controller selection rules are unchanged.
+
+`scripts/audit_reference_identity.py --run OUTPUT` is an opt-in, offline
+completed-run audit. It checks recorded reference receipt hashes, reconstructs
+provider metadata from earlier successful responses, requires an exact normalized
+record match, checks selected-record-to-library identity and the final compiled
+handoff. Fuzzy query/title differences and duplicate DOI keys are review flags;
+`--strict-query` returns 2 for review, not established bibliographic corruption.
+A valid audit establishes internal evidence binding, not provider authenticity,
+an exact HTTP request association, cutoff eligibility or claim support. It does
+not replace the compiled bibliography gate. `--library DIR` checks only
+generated BibTeX/map identity. It intentionally does not parse arbitrary BibTeX.
